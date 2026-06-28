@@ -715,12 +715,13 @@
             font-weight: 500;
         }
 
+        /* SLOT TIME CHIP - 12 HOUR FORMAT DISPLAY */
         .slot-chip {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             background: var(--bg-tertiary);
-            padding: 5px 10px;
+            padding: 6px 12px;
             border-radius: 6px;
             font-size: 10px;
             font-weight: 600;
@@ -740,9 +741,13 @@
             font-weight: 700;
         }
 
+        /* 12-Hour Time Display - Prominent Styling */
         .slot-time {
             color: var(--text-primary);
-            font-weight: 600;
+            font-weight: 700;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.3px;
         }
 
         .amount-cell {
@@ -1085,6 +1090,31 @@
             gap: 8px;
         }
 
+        /* Modal Slot Chip - Enhanced for 12-Hour Display */
+        .modal-slot-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-secondary);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 4px;
+            border: 1px solid var(--border-color);
+            flex: 1;
+            min-width: 170px;
+        }
+
+        .modal-slot-time {
+            color: var(--text-primary);
+            font-weight: 800;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+
         /* ===== RESPONSIVE ===== */
         @media (max-width: 1200px) {
             .app-container { padding: 12px; }
@@ -1137,6 +1167,8 @@
             td { padding: 8px 10px; font-size: 10px; }
             .timer-display { padding: 8px 12px; font-size: 11px; }
             .timer-circle { width: 32px; height: 32px; font-size: 11px; }
+            .slot-chip { padding: 5px 10px; font-size: 9px; }
+            .slot-time { font-size: 10px; }
         }
 
         /* Animation */
@@ -1150,7 +1182,7 @@
         /* Smooth theme transition */
         body, .header, .stat-card, .tabs-container, .filters-container,
         .table-section, .pagination-container, .modal-content, .detail-item,
-        .slots-detail, .loading-overlay, .toast, .slot-chip {
+        .slots-detail, .loading-overlay, .toast, .slot-chip, .modal-slot-chip {
             transition: background-color 0.3s ease, color 0.3s ease, 
                          border-color 0.3s ease, box-shadow 0.3s ease;
         }
@@ -1274,7 +1306,7 @@
                 </div>
 
                 <div class="filter-group">
-                    <label class="label">📄 Per Page</label>
+                    <label class="filter-label">📄 Per Page</label>
                     <select id="apiLimit">
                         <option value="10">10 records</option>
                         <option value="20" selected>20 records</option>
@@ -1340,7 +1372,7 @@
                             <th>Turf / Court</th>
                             <th>User Details</th>
                             <th>Partner</th>
-                            <th>Slots</th>
+                            <th>Slots (12hr)</th>
                             <th>Total</th>
                             <th>Paid</th>
                             <th>Pending</th>
@@ -1400,7 +1432,6 @@
             const toggleBtn = document.querySelector('.theme-toggle');
             
             if (state.currentTheme === 'light') {
-                // Switch to Dark
                 html.setAttribute('data-theme', 'dark');
                 state.currentTheme = 'dark';
                 toggleBtn.textContent = '☀️';
@@ -1408,7 +1439,6 @@
                 localStorage.setItem('turf-theme', 'dark');
                 showToast('🌙 Dark mode enabled', 'info');
             } else {
-                // Switch to Light
                 html.removeAttribute('data-theme');
                 state.currentTheme = 'light';
                 toggleBtn.textContent = '🌙';
@@ -1445,24 +1475,13 @@
             });
         }
 
+        // Date formatting only - NO TIME CONVERSION!
         function formatDate(dateString) {
             const date = new Date(dateString);
             return date.toLocaleDateString('en-US', { 
                 month: 'short', 
                 day: '2-digit',
                 year: 'numeric'
-            });
-        }
-
-        function formatDateTime(dateString) {
-            const date = new Date(dateString);
-            return date.toLocaleDateString('en-US', { 
-                month: 'short', 
-                day: '2-digit',
-                year: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
             });
         }
 
@@ -1673,6 +1692,7 @@
                             ${booking.slots.map(slot => `
                                 <div class="slot-chip">
                                     <span class="slot-date">${formatDate(slot.date)}</span>
+                                    <!-- ✅ DIRECT 12-HOUR FORMAT FROM BACKEND - NO CONVERSION! -->
                                     <span class="slot-time">${slot.start_time} - ${slot.end_time}</span>
                                 </div>
                             `).join('')}
@@ -1845,7 +1865,7 @@
         }
 
         // ============================================
-        // DETAIL MODAL
+        // DETAIL MODAL - WITH 12-HOUR TIME DISPLAY
         // ============================================
         function showBookingDetail(bookingId) {
             const booking = state.allBookings.find(b => b.id === bookingId);
@@ -1927,14 +1947,16 @@
                     </div>
                 </div>
 
+                <!-- ✅ SLOTS SECTION - 12-HOUR FORMAT AS-IS FROM BACKEND -->
                 <div class="slots-detail">
-                    <div class="slots-detail-title">⏰ Time Slots Booked (12-Hour Format)</div>
+                    <div class="slots-detail-title">⏰ Booking Slots (12-Hour Format)</div>
                     <div style="display: flex; flex-wrap: wrap; gap: 8px;">
                         ${booking.slots.map(slot => `
-                            <div class="slot-chip" style="flex: 1; min-width: 160px;">
+                            <div class="modal-slot-chip">
                                 <span class="slot-date">📅 ${formatDate(slot.date)}</span>
-                                <span class="slot-time">🕐 ${slot.start_time} - ${slot.end_time}</span>
-                                ${slot.is_next_day ? '<span style="color: var(--warning);">(Next Day)</span>' : ''}
+                                <!-- ✅ DIRECT DISPLAY - NO TIME CONVERSION! -->
+                                <span class="modal-slot-time">🕐 ${slot.start_time} - ${slot.end_time}</span>
+                                ${slot.is_next_day ? '<span style="color: var(--warning); font-size: 10px;">(Next Day)</span>' : ''}
                             </div>
                         `).join('')}
                     </div>
@@ -1965,7 +1987,7 @@
                 return;
             }
 
-            const headers = ['S.No', 'ID', 'Booking Code', 'Type', 'Turf', 'Court', 'User Name', 'User Email', 'User Phone', 'Partner Name', 'Partner Phone', 'Slots', 'Total Amount', 'Paid', 'Pending', 'Payment Status', 'Cancelled', 'Created Date'];
+            const headers = ['S.No', 'ID', 'Booking Code', 'Type', 'Turf', 'Court', 'User Name', 'User Email', 'User Phone', 'Partner Name', 'Partner Phone', 'Slots (12hr)', 'Total Amount', 'Paid', 'Pending', 'Payment Status', 'Cancelled', 'Created Date'];
             
             const startSerial = state.apiOffset + 1;
             const rows = state.filteredBookings.map((b, i) => [
@@ -1980,6 +2002,7 @@
                 b.user_number,
                 b.partner_name,
                 b.partner_number,
+                // Export times in original 12-hour format
                 b.slots.map(s => `${s.date} ${s.start_time}-${s.end_time}`).join('; '),
                 b.total_amount,
                 b.paid_amount,
@@ -2082,7 +2105,7 @@
             // Start 10-minute auto-refresh timer
             startTimer();
 
-            console.log('✅ Dashboard ready!');
+            console.log('✅ Dashboard ready! Times displayed in 12-hour format as received from backend.');
         }
 
         // Start the application
