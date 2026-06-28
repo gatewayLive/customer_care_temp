@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turf Booking Manager - Customer Support</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS VARIABLES - LIGHT THEME (DEFAULT) ===== */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --bg-hover: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --border-light: #cbd5e1;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.12);
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #0ea5e9;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --online-highlight: #3b82f6;
+            --online-bg: rgba(59, 130, 246, 0.08);
+            --header-bg: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            --card-bg: #ffffff;
+            --input-bg: #ffffff;
+        }
+
+        /* ===== DARK THEME ===== */
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --bg-hover: #475569;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #334155;
+            --border-light: #475569;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.5);
+            --online-bg: rgba(59, 130, 246, 0.15);
+            --header-bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            --card-bg: #1e293b;
+            --input-bg: #0f172a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            color: var(--text-primary);
+            font-size: 13px;
+            line-height: 1.5;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-tertiary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        .app-container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: var(--header-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(15deg) scale(1.05);
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-md);
+        }
+
+        .timer-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-tertiary);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .timer-circle {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary-light);
+            font-family: 'Monaco', monospace;
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-refresh {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-refresh:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-light);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .stat-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .stat-icon.total { background: rgba(59, 130, 246, 0.15); }
+        .stat-icon.today { background: rgba(16, 185, 129, 0.15); }
+        .stat-icon.revenue { background: rgba(245, 158, 11, 0.15); }
+        .stat-icon.pending { background: rgba(239, 68, 68, 0.15); }
+
+        [data-theme="dark"] .stat-icon.total { background: rgba(59, 130, 246, 0.25); }
+        [data-theme="dark"] .stat-icon.today { background: rgba(16, 185, 129, 0.25); }
+        [data-theme="dark"] .stat-icon.revenue { background: rgba(245, 158, 11, 0.25); }
+        [data-theme="dark"] .stat-icon.pending { background: rgba(239, 68, 68, 0.25); }
+
+        .stat-trend {
+            font-size: 9px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        .stat-trend.up { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .stat-trend.down { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            letter-spacing: -0.5px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-top: 4px;
+        }
+
+        /* ===== TABS ===== */
+        .tabs-container {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 6px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .tab-btn .tab-icon { font-size: 16px; }
+
+        .tab-btn .tab-count {
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        /* ===== FILTERS ===== */
+        .filters-container {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-api {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            font-size: 8px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .badge-local {
+            background: linear-gradient(135deg, var(--accent), #0891b2);
+            color: white;
+            font-size: 8px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        }
+
+        select option {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+        }
+
+        /* ===== TABLE SECTION ===== */
+        .table-section {
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+        }
+
+        .table-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .results-info {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .results-info strong {
+            color: var(--primary-light);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1150px;
+            font-size: 11px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+        }
+
+        th {
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            white-space: nowrap;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+
+        th:last-child { border-right: none; }
+
+        td {
+            padding: 10px 12px;
+            font-size: 11px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            color: var(--text-secondary);
+        }
+
+        tbody tr {
+            transition: all 0.15s ease;
+            border-left: 3px solid transparent;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        /* ONLINE BOOKING HIGHLIGHT */
+        tbody tr.online-booking {
+            background: var(--online-bg);
+            border-left: 3px solid var(--online-highlight);
+        }
+
+        tbody tr.online-booking:hover {
+            background: rgba(59, 130, 246, 0.12);
+        }
+
+        tbody tr:last-child td { border-bottom: none; }
+
+        /* Serial Number */
+        .serial-number {
+            font-weight: 800;
+            color: var(--primary-light);
+            font-size: 11px;
+            background: rgba(59, 130, 246, 0.1);
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+
+        /* Cell Styles */
+        .booking-code {
+            font-weight: 700;
+            color: var(--primary-light);
+            font-size: 10px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .badge-online {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        [data-theme="dark"] .badge-online {
+            background: rgba(59, 130, 246, 0.25);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+        }
+
+        .badge-offline {
+            background: rgba(107, 114, 128, 0.12);
+            color: #6b7280;
+            border: 1px solid rgba(107, 114, 128, 0.2);
+        }
+
+        [data-theme="dark"] .badge-offline {
+            background: rgba(107, 114, 128, 0.2);
+            color: #9ca3af;
+        }
+
+        .badge-paid {
+            background: rgba(16, 185, 129, 0.12);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        [data-theme="dark"] .badge-paid {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        .badge-partial {
+            background: rgba(245, 158, 11, 0.12);
+            color: #d97706;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        [data-theme="dark"] .badge-partial {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+
+        .badge-unpaid {
+            background: rgba(239, 68, 68, 0.12);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        [data-theme="dark"] .badge-unpaid {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .badge-cancelled {
+            background: rgba(100, 116, 139, 0.12);
+            color: var(--text-muted);
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .user-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 11px;
+        }
+
+        .user-contact {
+            font-size: 9px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .slot-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--bg-tertiary);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 2px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .slot-chip:hover {
+            border-color: var(--primary-light);
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        .slot-date {
+            color: var(--primary-light);
+            font-weight: 700;
+        }
+
+        .slot-time {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .amount-cell {
+            font-weight: 700;
+            text-align: right;
+            font-size: 11px;
+        }
+
+        .amount-paid { color: var(--success); }
+        .amount-pending { color: var(--danger); }
+        .amount-total { color: var(--text-primary); }
+
+        .btn-view {
+            padding: 6px 12px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn-view:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(59, 130, 246, 0.3);
+        }
+
+        /* ===== PAGINATION ===== */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: var(--bg-tertiary);
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .pagination-info {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .page-btn {
+            min-width: 34px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: var(--text-secondary);
+        }
+
+        .page-btn:hover:not(:disabled):not(.dots) {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        .page-btn.active {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 3px 10px rgba(59, 130, 246, 0.25);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-btn.dots {
+            border: none;
+            background: transparent;
+            cursor: default;
+            color: var(--text-muted);
+        }
+
+        .page-btn.nav-btn {
+            padding: 0 14px;
+            font-weight: 700;
+        }
+
+        /* ===== LOADING OVERLAY ===== */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .loading-overlay {
+            background: rgba(2, 6, 23, 0.95);
+        }
+
+        .loading-overlay.active { display: flex; }
+
+        .loader-container { text-align: center; }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--primary-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 14px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loader-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-light);
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .empty-desc {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--card-bg);
+            padding: 14px 18px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInRight 0.3s ease;
+            min-width: 300px;
+            border-left: 3px solid;
+            transition: all 0.3s ease;
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.info { border-left-color: var(--secondary); }
+        .toast.warning { border-left-color: var(--warning); }
+
+        @keyframes slideInRight {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast-icon { font-size: 18px; }
+
+        .toast-message {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            animation: modalPop 0.25s ease;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 18px 20px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: rgba(255,255,255,0.15);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.25);
+            transform: rotate(90deg);
+        }
+
+        .modal-body { padding: 20px; }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .detail-item {
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .detail-label {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .slots-detail {
+            margin-top: 14px;
+            padding: 14px;
+            background: rgba(59, 130, 246, 0.06);
+            border-radius: 8px;
+            border: 1px dashed rgba(59, 130, 246, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .slots-detail {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .slots-detail-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary-light);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .app-container { padding: 12px; }
+            .header { padding: 18px 20px; }
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+            .filters-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 1024px) {
+            .header-title h1 { font-size: 18px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .stat-card { padding: 12px 14px; }
+            .stat-value { font-size: 20px; }
+            .filters-grid { grid-template-columns: repeat(2, 1fr); }
+            .tabs-container { flex-wrap: wrap; }
+            .tab-btn { flex: 1 1 calc(50% - 3px); }
+        }
+
+        @media (max-width: 768px) {
+            .header-top { flex-direction: column; text-align: center; }
+            .logo-section { flex-direction: column; }
+            .header-controls { width: 100%; justify-content: center; flex-wrap: wrap; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .stat-value { font-size: 18px; }
+            .filters-grid { grid-template-columns: 1fr; }
+            .action-buttons { flex-direction: column; }
+            .btn { width: 100%; justify-content: center; }
+            .table-header-bar { flex-direction: column; text-align: center; }
+            .pagination-container { flex-direction: column; text-align: center; }
+            .pagination-controls { width: 100%; justify-content: center; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .tabs-container { flex-direction: column; }
+            .tab-btn { width: 100%; }
+        }
+
+        @media (max-width: 480px) {
+            .app-container { padding: 8px; }
+            .header { padding: 14px 16px; border-radius: 8px; }
+            .header-title h1 { font-size: 16px; }
+            .logo-icon { width: 38px; height: 38px; font-size: 18px; }
+            .stat-value { font-size: 16px; }
+            .stat-label { font-size: 9px; }
+            .filters-container { padding: 14px; border-radius: 8px; }
+            .table-section { border-radius: 8px; }
+            .page-btn { min-width: 30px; height: 28px; font-size: 10px; }
+            .page-btn.nav-btn { padding: 0 10px; }
+            .toast { min-width: 260px; padding: 12px 14px; }
+            .modal-content { border-radius: 10px; margin: 10px; }
+            th { padding: 8px 10px; font-size: 9px; }
+            td { padding: 8px 10px; font-size: 10px; }
+            .timer-display { padding: 8px 12px; font-size: 11px; }
+            .timer-circle { width: 32px; height: 32px; font-size: 11px; }
+        }
+
+        /* Animation */
+        .fade-in { animation: fadeInUp 0.4s ease-out; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Smooth theme transition */
+        body, .header, .stat-card, .tabs-container, .filters-container,
+        .table-section, .pagination-container, .modal-content, .detail-item,
+        .slots-detail, .loading-overlay, .toast, .slot-chip {
+            transition: background-color 0.3s ease, color 0.3s ease, 
+                         border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader-container">
+            <div class="loader"></div>
+            <div class="loader-text">Loading bookings...</div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📋 Booking Details</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header fade-in">
+            <div class="header-top">
+                <div class="logo-section">
+                    <div class="logo-icon">⚽</div>
+                    <div class="header-title">
+                        <h1>Turf Booking Manager</h1>
+                        <p>Customer Support Dashboard • Real-time Management</p>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Theme">
+                        🌙
+                    </button>
+                    
+                    <div class="timer-display" id="timerDisplay">
+                        <span>⏱ Auto-refresh:</span>
+                        <div class="timer-circle" id="timerCircle">10:00</div>
+                    </div>
+                    <button class="btn-refresh" onclick="manualRefresh()">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon total">📊</div>
+                        <span class="stat-trend up">LIVE</span>
+                    </div>
+                    <div class="stat-value" id="totalBookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon today">📅</div>
+                        <span class="stat-trend up">TODAY</span>
+                    </div>
+                    <div class="stat-value" id="todayBookings">0</div>
+                    <div class="stat-label">Today's Bookings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon revenue">💰</div>
+                        <span class="stat-trend up">REV</span>
+                    </div>
+                    <div class="stat-value" id="totalRevenue">₹0</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon pending">⚠️</div>
+                        <span class="stat-trend down">PND</span>
+                    </div>
+                    <div class="stat-value" id="pendingAmount">₹0</div>
+                    <div class="stat-label">Pending Amount</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <div class="tabs-container fade-in">
+            <button class="tab-btn active" id="tabToday" onclick="switchTab('today')">
+                <span class="tab-icon">📅</span>
+                <span>Today's Bookings</span>
+                <span class="tab-count" id="todayCount">0</span>
+            </button>
+            <button class="tab-btn" id="tabAll" onclick="switchTab('all')">
+                <span class="tab-icon">📋</span>
+                <span>All Bookings</span>
+                <span class="tab-count" id="allCount">0</span>
+            </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-container fade-in">
+            <div class="section-title">
+                <div class="section-title-icon">🔍</div>
+                Search & Filter Options
+            </div>
+
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label">🔎 Search <span class="badge-api">API</span></label>
+                    <input type="text" id="apiSearch" placeholder="Name, Email, Phone...">
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">📆 Date Filter <span class="badge-api">API</span></label>
+                    <input type="date" id="apiDate">
+                </div>
+
+                <div class="filter-group">
+                    <label class="label">📄 Per Page</label>
+                    <select id="apiLimit">
+                        <option value="10">10 records</option>
+                        <option value="20" selected>20 records</option>
+                        <option value="50">50 records</option>
+                        <option value="100">100 records</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">💳 Payment Status <span class="badge-local">Local</span></label>
+                    <select id="localPaymentStatus">
+                        <option value="">All Statuses</option>
+                        <option value="Fully Paid">Fully Paid</option>
+                        <option value="Partially Paid">Partially Paid</option>
+                        <option value="Unpaid">Unpaid</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">🌐 Booking Type <span class="badge-local">Local</span></label>
+                    <select id="localBookingType">
+                        <option value="">All Types</option>
+                        <option value="Online">Online</option>
+                        <option value="Offline">Offline</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">❌ Cancelled <span class="badge-local">Local</span></label>
+                    <select id="localCancelled">
+                        <option value="">All Bookings</option>
+                        <option value="false">Active Only</option>
+                        <option value="true">Cancelled Only</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="applyApiFilters()">🔍 Apply Filters</button>
+                <button class="btn btn-outline" onclick="resetFilters()">↩️ Reset Filters</button>
+                <button class="btn btn-export" onclick="exportData()">📥 Export CSV</button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-section fade-in">
+            <div class="table-header-bar">
+                <div class="results-info">
+                    Showing <strong id="showingCount">0</strong> of <strong id="totalCount">0</strong> bookings
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted);">
+                    Page <strong id="currentPageDisplay" style="color: var(--primary-light);">1</strong> of <strong id="totalPagesDisplay">1</strong>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Code</th>
+                            <th>Type</th>
+                            <th>Turf / Court</th>
+                            <th>User Details</th>
+                            <th>Partner</th>
+                            <th>Slots</th>
+                            <th>Total</th>
+                            <th>Paid</th>
+                            <th>Pending</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">🔍</div>
+                <div class="empty-title">No Bookings Found</div>
+                <div class="empty-desc">Try adjusting your filters or search criteria.</div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-container" id="paginationContainer">
+                <div class="pagination-info" id="paginationInfo">Showing 0-0 of 0 results</div>
+                <div class="pagination-controls" id="paginationControls"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURATION & STATE
+        // ============================================
+        const API_BASE = 'https://backend.arcmedialabs.in/api/admin/customer-support/bookings/';
+        
+        const state = {
+            activeTab: 'today',
+            allBookings: [],
+            filteredBookings: [],
+            apiOffset: 0,
+            apiLimit: 20,
+            totalFromApi: 0,
+            currentPage: 1,
+            apiSearch: '',
+            apiDate: '',
+            localPaymentStatus: '',
+            localBookingType: '',
+            localCancelled: '',
+            refreshTimer: null,
+            refreshCountdown: 600,
+            isAutoRefreshEnabled: true,
+            currentTheme: 'light'
+        };
+
+        // ============================================
+        // THEME TOGGLE FUNCTIONALITY
+        // ============================================
+        function toggleTheme() {
+            const html = document.documentElement;
+            const toggleBtn = document.querySelector('.theme-toggle');
+            
+            if (state.currentTheme === 'light') {
+                // Switch to Dark
+                html.setAttribute('data-theme', 'dark');
+                state.currentTheme = 'dark';
+                toggleBtn.textContent = '☀️';
+                toggleBtn.title = 'Switch to Light Mode';
+                localStorage.setItem('turf-theme', 'dark');
+                showToast('🌙 Dark mode enabled', 'info');
+            } else {
+                // Switch to Light
+                html.removeAttribute('data-theme');
+                state.currentTheme = 'light';
+                toggleBtn.textContent = '🌙';
+                toggleBtn.title = 'Switch to Dark Mode';
+                localStorage.setItem('turf-theme', 'light');
+                showToast('☀️ Light mode enabled', 'info');
+            }
+        }
+
+        function loadSavedTheme() {
+            const savedTheme = localStorage.getItem('turf-theme') || 'light';
+            const html = document.documentElement;
+            const toggleBtn = document.querySelector('.theme-toggle');
+            
+            if (savedTheme === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+                state.currentTheme = 'dark';
+                toggleBtn.textContent = '☀️';
+                toggleBtn.title = 'Switch to Light Mode';
+            } else {
+                state.currentTheme = 'light';
+                toggleBtn.textContent = '🌙';
+                toggleBtn.title = 'Switch to Dark Mode';
+            }
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function formatCurrency(amount) {
+            return '₹' + parseFloat(amount).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: '2-digit',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        function getTodayDate() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+            
+            toast.innerHTML = `<span class="toast-icon">${icons[type]}</span><span class="toast-message">${message}</span>`;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showLoading(show = true) {
+            document.getElementById('loadingOverlay').classList.toggle('active', show);
+        }
+
+        // ============================================
+        // API FUNCTIONS
+        // ============================================
+        async function fetchBookingsFromAPI(params = {}) {
+            showLoading(true);
+            
+            try {
+                const queryParams = new URLSearchParams();
+                if (params.search) queryParams.append('search', params.search);
+                if (params.date) queryParams.append('date', params.date);
+                if (params.offset !== undefined) queryParams.append('offset', params.offset);
+                if (params.limit) queryParams.append('limit', params.limit);
+                
+                const url = `${API_BASE}?${queryParams.toString()}`;
+                console.log('🌐 API Call:', url);
+                
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.result === 'success') {
+                    return { success: true, data: result.data };
+                } else {
+                    throw new Error(result.message || 'API Error');
+                }
+            } catch (error) {
+                console.error('❌ Fetch error:', error);
+                showToast(`Error: ${error.message}`, 'error');
+                return { success: false, error: error.message };
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function loadData() {
+            let params = {
+                search: state.apiSearch,
+                offset: state.apiOffset,
+                limit: state.apiLimit
+            };
+
+            if (state.activeTab === 'today' && !state.apiDate) {
+                params.date = getTodayDate();
+            } else if (state.apiDate) {
+                params.date = state.apiDate;
+            }
+
+            const result = await fetchBookingsFromAPI(params);
+
+            if (result.success) {
+                state.allBookings = result.data.bookings;
+                state.totalFromApi = result.data.total;
+                state.apiLimit = result.data.limit || state.apiLimit;
+
+                applyLocalFilters();
+                updateStats(state.allBookings);
+                updateTabCounts();
+
+                showToast(`✅ Loaded ${result.data.bookings.length} bookings`, 'success');
+            }
+        }
+
+        async function manualRefresh() {
+            resetTimer();
+            await loadData();
+            showToast('🔄 Data refreshed!', 'success');
+        }
+
+        // ============================================
+        // TAB SWITCHING
+        // ============================================
+        function switchTab(tab) {
+            state.activeTab = tab;
+            state.apiOffset = 0;
+            state.currentPage = 1;
+            state.apiSearch = '';
+            state.apiDate = '';
+
+            document.getElementById('tabToday').classList.toggle('active', tab === 'today');
+            document.getElementById('tabAll').classList.toggle('active', tab === 'all');
+
+            document.getElementById('apiSearch').value = '';
+            document.getElementById('apiDate').value = '';
+
+            loadData();
+            showToast(tab === 'today' ? "📅 Today's bookings" : "📋 All bookings", 'info');
+        }
+
+        function updateTabCounts() {
+            document.getElementById('todayCount').textContent = state.activeTab === 'today' ? state.filteredBookings.length : '-';
+            document.getElementById('allCount').textContent = state.activeTab === 'all' ? state.filteredBookings.length : '-';
+        }
+
+        // ============================================
+        // LOCAL FILTERING
+        // ============================================
+        function applyLocalFilters() {
+            let filtered = [...state.allBookings];
+
+            if (state.localPaymentStatus) {
+                filtered = filtered.filter(b => b.payment_status === state.localPaymentStatus);
+            }
+
+            if (state.localBookingType) {
+                filtered = filtered.filter(b => b.booking_type === state.localBookingType);
+            }
+
+            if (state.localCancelled !== '') {
+                const isCancelled = state.localCancelled === 'true';
+                filtered = filtered.filter(b => b.is_cancelled === isCancelled);
+            }
+
+            state.filteredBookings = filtered;
+            renderTable();
+            renderPagination();
+        }
+
+        // ============================================
+        // RENDER FUNCTIONS
+        // ============================================
+        function renderTable() {
+            const tbody = document.getElementById('bookingsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const tableWrapper = tbody.closest('.table-wrapper');
+
+            if (state.filteredBookings.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                tableWrapper.style.display = 'none';
+                document.getElementById('showingCount').textContent = '0';
+                document.getElementById('totalCount').textContent = '0';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            tableWrapper.style.display = 'block';
+
+            // Calculate serial number starting point
+            const startSerial = state.apiOffset + 1;
+
+            tbody.innerHTML = state.filteredBookings.map((booking, index) => `
+                <tr class="${booking.booking_type === 'Online' ? 'online-booking' : ''}" 
+                    onclick="showBookingDetail(${booking.id})" 
+                    style="cursor: pointer;">
+                    <td>
+                        <div class="serial-number">${startSerial + index}</div>
+                    </td>
+                    <td>
+                        <div class="booking-code">${booking.booking_code}</div>
+                        <div style="font-size: 9px; color: var(--text-muted); margin-top: 2px;">ID: ${booking.id}</div>
+                    </td>
+                    <td>
+                        <span class="badge ${booking.booking_type === 'Online' ? 'badge-online' : 'badge-offline'}">
+                            ${booking.booking_type}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600; color: var(--text-primary); font-size: 11px;">${booking.turf_name}</div>
+                        <div style="font-size: 9px; color: var(--text-muted);">Court ${booking.court_number}</div>
+                    </td>
+                    <td>
+                        <div class="user-cell">
+                            <span class="user-name">${booking.user_name}</span>
+                            <span class="user-contact">📧 ${booking.user_email}</span>
+                            <span class="user-contact">📱 ${booking.user_number}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="user-cell">
+                            <span class="user-name">${booking.partner_name}</span>
+                            <span class="user-contact">📱 ${booking.partner_number}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-wrap: wrap;">
+                            ${booking.slots.map(slot => `
+                                <div class="slot-chip">
+                                    <span class="slot-date">${formatDate(slot.date)}</span>
+                                    <span class="slot-time">${slot.start_time} - ${slot.end_time}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </td>
+                    <td class="amount-cell amount-total">${formatCurrency(booking.total_amount)}</td>
+                    <td class="amount-cell amount-paid">${formatCurrency(booking.paid_amount)}</td>
+                    <td class="amount-cell amount-pending">${formatCurrency(booking.pending_amount)}</td>
+                    <td>
+                        ${booking.is_cancelled 
+                            ? '<span class="badge badge-cancelled">Cancelled</span>'
+                            : `<span class="badge ${
+                                booking.payment_status === 'Fully Paid' ? 'badge-paid' :
+                                booking.payment_status === 'Partially Paid' ? 'badge-partial' : 'badge-unpaid'
+                              }">${booking.payment_status}</span>`
+                        }
+                    </td>
+                    <td>
+                        <button class="btn-view" onclick="event.stopPropagation(); showBookingDetail(${booking.id})">View</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('showingCount').textContent = state.filteredBookings.length;
+            document.getElementById('totalCount').textContent = state.totalFromApi;
+        }
+
+        function renderPagination() {
+            const controls = document.getElementById('paginationControls');
+            const info = document.getElementById('paginationInfo');
+
+            const totalItems = state.totalFromApi;
+            const itemsPerPage = state.apiLimit;
+            const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+            const currentPage = Math.floor(state.apiOffset / itemsPerPage) + 1;
+
+            if (currentPage > totalPages && totalPages > 0) {
+                state.apiOffset = (totalPages - 1) * itemsPerPage;
+            }
+
+            const startIdx = state.apiOffset + 1;
+            const endIdx = Math.min(state.apiOffset + itemsPerPage, totalItems);
+
+            info.textContent = totalItems > 0 
+                ? `Showing ${startIdx}-${endIdx} of ${totalItems} results`
+                : 'No results found';
+
+            document.getElementById('currentPageDisplay').textContent = currentPage;
+            document.getElementById('totalPagesDisplay').textContent = totalPages;
+
+            let buttonsHTML = '';
+
+            buttonsHTML += `
+                <button class="page-btn nav-btn" onclick="goToPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>◀ Prev</button>
+            `;
+
+            const maxVisible = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+            if (endPage - startPage + 1 < maxVisible) {
+                startPage = Math.max(1, endPage - maxVisible + 1);
+            }
+
+            if (startPage > 1) {
+                buttonsHTML += `<button class="page-btn" onclick="goToPage(1)">1</button>`;
+                if (startPage > 2) buttonsHTML += `<span class="page-btn dots">...</span>`;
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                buttonsHTML += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) buttonsHTML += `<span class="page-btn dots">...</span>`;
+                buttonsHTML += `<button class="page-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+            }
+
+            buttonsHTML += `
+                <button class="page-btn nav-btn" onclick="goToPage(${currentPage + 1})" ${currentPage >= totalPages || totalPages === 0 ? 'disabled' : ''}>Next ▶</button>
+            `;
+
+            controls.innerHTML = buttonsHTML;
+        }
+
+        async function goToPage(page) {
+            const totalPages = Math.ceil(state.totalFromApi / state.apiLimit) || 1;
+            
+            if (page >= 1 && page <= totalPages) {
+                state.apiOffset = (page - 1) * state.apiLimit;
+                await loadData();
+                document.querySelector('.table-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // ============================================
+        // STATS UPDATE
+        // ============================================
+        function updateStats(bookings) {
+            const total = state.totalFromApi;
+            const todayStr = getTodayDate();
+            const todayCount = bookings.filter(b => b.slots.some(s => s.date === todayStr)).length;
+            const totalRevenue = bookings.reduce((sum, b) => sum + parseFloat(b.paid_amount), 0);
+            const pendingRevenue = bookings.reduce((sum, b) => sum + parseFloat(b.pending_amount), 0);
+
+            animateValue('totalBookings', parseInt(document.getElementById('totalBookings').textContent) || 0, total);
+            animateValue('todayBookings', parseInt(document.getElementById('todayBookings').textContent) || 0, todayCount);
+            document.getElementById('totalRevenue').textContent = formatCurrency(totalRevenue);
+            document.getElementById('pendingAmount').textContent = formatCurrency(pendingRevenue);
+        }
+
+        function animateValue(elementId, startValue, endValue) {
+            const element = document.getElementById(elementId);
+            const duration = 400;
+            const steps = 20;
+            const stepDuration = duration / steps;
+            const stepValue = (endValue - startValue) / steps;
+            let currentValue = startValue;
+            let step = 0;
+
+            const timer = setInterval(() => {
+                step++;
+                currentValue += stepValue;
+                element.textContent = Math.round(currentValue);
+                if (step >= steps) {
+                    clearInterval(timer);
+                    element.textContent = endValue;
+                }
+            }, stepDuration);
+        }
+
+        // ============================================
+        // FILTER HANDLERS
+        // ============================================
+        async function applyApiFilters() {
+            state.apiSearch = document.getElementById('apiSearch').value.trim();
+            state.apiDate = document.getElementById('apiDate').value;
+            state.apiLimit = parseInt(document.getElementById('apiLimit').value);
+            state.apiOffset = 0;
+
+            await loadData();
+            showToast('🔍 Filters applied!', 'success');
+        }
+
+        function applyLocalFilterChange() {
+            state.localPaymentStatus = document.getElementById('localPaymentStatus').value;
+            state.localBookingType = document.getElementById('localBookingType').value;
+            state.localCancelled = document.getElementById('localCancelled').value;
+            applyLocalFilters();
+        }
+
+        async function resetFilters() {
+            document.getElementById('apiSearch').value = '';
+            document.getElementById('apiDate').value = '';
+            document.getElementById('apiLimit').value = '20';
+            document.getElementById('localPaymentStatus').value = '';
+            document.getElementById('localBookingType').value = '';
+            document.getElementById('localCancelled').value = '';
+
+            state.apiSearch = '';
+            state.apiDate = '';
+            state.apiLimit = 20;
+            state.apiOffset = 0;
+            state.localPaymentStatus = '';
+            state.localBookingType = '';
+            state.localCancelled = '';
+
+            await loadData();
+            showToast('↩️ Filters reset!', 'info');
+        }
+
+        // ============================================
+        // DETAIL MODAL
+        // ============================================
+        function showBookingDetail(bookingId) {
+            const booking = state.allBookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            const modal = document.getElementById('detailModal');
+            const body = document.getElementById('modalBody');
+
+            body.innerHTML = `
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Booking Code</div>
+                        <div class="detail-value" style="color: var(--primary-light); font-family: monospace;">${booking.booking_code}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Booking Type</div>
+                        <div class="detail-value">
+                            <span class="badge ${booking.booking_type === 'Online' ? 'badge-online' : 'badge-offline'}">${booking.booking_type}</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Turf Name</div>
+                        <div class="detail-value">${booking.turf_name}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Court Number</div>
+                        <div class="detail-value">Court ${booking.court_number}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">User Name</div>
+                        <div class="detail-value">${booking.user_name}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">User Email</div>
+                        <div class="detail-value" style="font-size: 11px;">${booking.user_email}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">User Phone</div>
+                        <div class="detail-value">${booking.user_number}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Partner Name</div>
+                        <div class="detail-value">${booking.partner_name}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Partner Phone</div>
+                        <div class="detail-value">${booking.partner_number}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Total Amount</div>
+                        <div class="detail-value" style="color: var(--text-primary); font-weight: 800; font-size: 16px;">${formatCurrency(booking.total_amount)}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Paid Amount</div>
+                        <div class="detail-value" style="color: var(--success); font-weight: 800; font-size: 16px;">${formatCurrency(booking.paid_amount)}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Pending Amount</div>
+                        <div class="detail-value" style="color: var(--danger); font-weight: 800; font-size: 16px;">${formatCurrency(booking.pending_amount)}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Payment Status</div>
+                        <div class="detail-value">
+                            <span class="badge ${
+                                booking.payment_status === 'Fully Paid' ? 'badge-paid' :
+                                booking.payment_status === 'Partially Paid' ? 'badge-partial' : 'badge-unpaid'
+                            }">${booking.payment_status}</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Cancelled</div>
+                        <div class="detail-value">
+                            ${booking.is_cancelled ? '<span class="badge badge-cancelled">Yes</span>' : '<span class="badge badge-paid">No</span>'}
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Created Date</div>
+                        <div class="detail-value" style="font-size: 11px;">${booking.created_date || 'N/A'}</div>
+                    </div>
+                </div>
+
+                <div class="slots-detail">
+                    <div class="slots-detail-title">⏰ Time Slots Booked (12-Hour Format)</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        ${booking.slots.map(slot => `
+                            <div class="slot-chip" style="flex: 1; min-width: 160px;">
+                                <span class="slot-date">📅 ${formatDate(slot.date)}</span>
+                                <span class="slot-time">🕐 ${slot.start_time} - ${slot.end_time}</span>
+                                ${slot.is_next_day ? '<span style="color: var(--warning);">(Next Day)</span>' : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ============================================
+        // EXPORT FUNCTIONALITY
+        // ============================================
+        function exportData() {
+            if (state.filteredBookings.length === 0) {
+                showToast('No data to export!', 'error');
+                return;
+            }
+
+            const headers = ['S.No', 'ID', 'Booking Code', 'Type', 'Turf', 'Court', 'User Name', 'User Email', 'User Phone', 'Partner Name', 'Partner Phone', 'Slots', 'Total Amount', 'Paid', 'Pending', 'Payment Status', 'Cancelled', 'Created Date'];
+            
+            const startSerial = state.apiOffset + 1;
+            const rows = state.filteredBookings.map((b, i) => [
+                startSerial + i,
+                b.id,
+                b.booking_code,
+                b.booking_type,
+                b.turf_name,
+                b.court_number,
+                b.user_name,
+                b.user_email,
+                b.user_number,
+                b.partner_name,
+                b.partner_number,
+                b.slots.map(s => `${s.date} ${s.start_time}-${s.end_time}`).join('; '),
+                b.total_amount,
+                b.paid_amount,
+                b.pending_amount,
+                b.payment_status,
+                b.is_cancelled,
+                b.created_date || ''
+            ]);
+
+            const csvContent = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `turf-bookings-${getTodayDate()}.csv`;
+            link.click();
+
+            showToast('📥 Data exported!', 'success');
+        }
+
+        // ============================================
+        // AUTO-REFRESH TIMER (10 MINUTES)
+        // ============================================
+        function startTimer() {
+            state.refreshCountdown = 600;
+            updateTimerDisplay();
+
+            if (state.refreshTimer) clearInterval(state.refreshTimer);
+
+            state.refreshTimer = setInterval(() => {
+                state.refreshCountdown--;
+                updateTimerDisplay();
+
+                if (state.refreshCountdown <= 0) {
+                    if (state.isAutoRefreshEnabled) {
+                        console.log('⏰ Auto-refresh triggered!');
+                        loadData();
+                        showToast('⏰ Auto-refreshed (10 min)', 'info');
+                    }
+                    resetTimer();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const circle = document.getElementById('timerCircle');
+            circle.textContent = formatTime(state.refreshCountdown);
+            
+            const percentage = state.refreshCountdown / 600;
+            
+            if (percentage <= 0.1) {
+                circle.style.color = '#ef4444';
+                circle.style.background = 'rgba(239, 68, 68, 0.12)';
+                circle.style.borderColor = '#ef4444';
+            } else if (percentage <= 0.25) {
+                circle.style.color = '#f97316';
+                circle.style.background = 'rgba(249, 115, 22, 0.12)';
+                circle.style.borderColor = '#f97316';
+            } else if (percentage <= 0.5) {
+                circle.style.color = '#eab308';
+                circle.style.background = 'rgba(234, 179, 8, 0.12)';
+                circle.style.borderColor = '#eab308';
+            } else {
+                circle.style.color = '#3b82f6';
+                circle.style.background = 'var(--bg-secondary)';
+                circle.style.borderColor = 'var(--border-color)';
+            }
+        }
+
+        function resetTimer() {
+            state.refreshCountdown = 600;
+            updateTimerDisplay();
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        document.getElementById('apiSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') applyApiFilters();
+        });
+
+        ['localPaymentStatus', 'localBookingType', 'localCancelled'].forEach(id => {
+            document.getElementById(id).addEventListener('change', applyLocalFilterChange);
+        });
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        async function init() {
+            console.log('🚀 Initializing Turf Booking Dashboard...');
+            
+            // Load saved theme preference
+            loadSavedTheme();
+            
+            // Set default tab
+            state.activeTab = 'today';
+            
+            // Load initial data
+            await loadData();
+            
+            // Start 10-minute auto-refresh timer
+            startTimer();
+
+            console.log('✅ Dashboard ready!');
+        }
+
+        // Start the application
+        init();
+    </script>
+</body>
+</html>
